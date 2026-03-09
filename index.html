@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Câmera</title>
+        <style>
+            body {
+                margin: 0;
+                background: #000;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                height: 100vh;
+                font-family: sans-serif;
+                color: white;
+            }
+            video {
+                width: 100%;
+                max-width: 500px;
+                border-radius: 12px;
+            }
+            button {
+                margin-top: 20px;
+                padding: 12px 24px;
+                font-size: 18px;
+                border: none;
+                border-radius: 8px;
+                background: #4caf50;
+                color: white;
+                cursor: pointer;
+            }
+            canvas {
+                display: none;
+            }
+        </style>
+    </head>
+    <body>
+        <h2>📷 Câmera</h2>
+        <video id="video" autoplay playsinline></video>
+        <button id="snap">Tirar Foto</button>
+        <canvas id="canvas"></canvas>
+
+        <script>
+            const video = document.getElementById("video");
+            const canvas = document.getElementById("canvas");
+            const snap = document.getElementById("snap");
+
+            navigator.mediaDevices
+                .getUserMedia({
+                    video: { facingMode: "environment" },
+                })
+                .then((stream) => {
+                    video.srcObject = stream;
+                })
+                .catch((err) => {
+                    alert("Não foi possível acessar a câmera: " + err.message);
+                });
+
+            snap.addEventListener("click", () => {
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                canvas.getContext("2d").drawImage(video, 0, 0);
+
+                const link = document.createElement("a");
+                link.download = "foto.png";
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+            });
+        </script>
+    </body>
+</html>
